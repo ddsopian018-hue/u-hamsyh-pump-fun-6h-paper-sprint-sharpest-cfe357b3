@@ -39,8 +39,10 @@ const TRAIL_GAP = 0.04; // ...and fires this many points below the peak
 const MAX_HOLD_SLOTS = 10;
 const MAX_HOLD_BANKED_SLOTS = 14; // a banked runner gets a little more rope
 
-// Guardrail pace: aim for 34 round trips per 6h (54_000 slots), well above the
+// Guardrail pace: aim for 26 round trips per 6h (54_000 slots), above the
 // 20-coin minimum, and relax the crowd bar only when falling behind that pace.
+// The two relaxation tiers in onBatch are ordered: tier 2 (half pace) implies
+// tier 1, so the stricter check is applied last and wins.
 const PACE_TARGET = 26;
 const PACE_WINDOW_SLOTS = 54_000;
 

@@ -15,7 +15,7 @@ take profit at +12%, stop at −8%, a 4-point trailing stop once up 4%, and a
 hard maximum hold of about a dozen slots. A mint-pace probe relaxes the crowd
 bar only when round trips fall behind the pace the 20-coin guardrail needs
 over a 6-hour window. No randomness and no wall clock, so two executions
-produce byte-identical action logs.
+produce byte-identical action logs on every replay.
 
 Dev-window result (kit grade-local, process driver): net PnL +0.297 SOL
 (+2.97% on 10 SOL), 229 round-tripped coins, max drawdown 2.57%, guardrails
