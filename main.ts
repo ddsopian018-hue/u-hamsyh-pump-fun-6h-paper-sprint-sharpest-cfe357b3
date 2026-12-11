@@ -3,12 +3,13 @@
 // Idea: most launches die in their first slots. The ones worth a paper ticket are the
 // launches where a real crowd shows up immediately — many distinct buyers pushing
 // several SOL of net flow into the curve within ~10 slots of creation, with light
-// selling and the creator still holding. We buy those (sized at the harness cap of
-// 100bps of real reserve, scaling in over a few batches toward a fixed target),
-// then exit with discipline instead of hope: bank half at +10%, take profit at
-// +15%, stop at -12%, trail 5 points once up 5%, and never hold longer than a
-// dozen slots. A mint-pace probe relaxes the crowd bar only when round trips are
-// falling behind the pace the 20-coin guardrail needs over a 6h window.
+// selling and the creator still holding. We buy those once, sized at the harness
+// cap of 100bps of real reserve (dev tuning showed scaling in after the crowd
+// arrives buys the local top and destroys the edge), then exit with discipline
+// instead of hope: bank half at +8%, take profit at +12%, stop at -8%, trail
+// 4 points once up 4%, and never hold longer than about a dozen slots. A
+// mint-pace probe relaxes the crowd bar only when round trips are falling
+// behind the pace the 20-coin guardrail needs over a 6h window.
 //
 // No randomness, no wall clock: decisions depend only on the event stream, so two
 // executions produce byte-identical action logs.
@@ -25,25 +26,25 @@ const MAX_SELL_RATIO = 0.25; // sells may be at most this share of buys (lamport
 
 // Sizing: cap per batch is 100bps of real reserve; scale in toward the target.
 const TARGET_COST = 0.4 * SOL;
-const MAX_BUYS_PER_MINT = 4;
+const MAX_BUYS_PER_MINT = 1;
 const MIN_BUY = 0.015 * SOL; // comfortably above the 0.01 SOL round-trip bar
 const ADDON_MAX_AGE = 14; // slots since creation; no chasing after that
 
 // Exits, measured on estimated net-of-fees return vs average cost.
-const BANK_AT = 0.1; // sell half
-const TAKE_PROFIT = 0.15; // sell all
-const STOP_LOSS = -0.12; // sell all
-const TRAIL_ARM = 0.05; // trailing stop arms once peak return reaches this
-const TRAIL_GAP = 0.05; // ...and fires this many points below the peak
+const BANK_AT = 0.08; // sell half
+const TAKE_PROFIT = 0.12; // sell all
+const STOP_LOSS = -0.08; // sell all
+const TRAIL_ARM = 0.04; // trailing stop arms once peak return reaches this
+const TRAIL_GAP = 0.04; // ...and fires this many points below the peak
 const MAX_HOLD_SLOTS = 10;
 const MAX_HOLD_BANKED_SLOTS = 14; // a banked runner gets a little more rope
 
 // Guardrail pace: aim for 34 round trips per 6h (54_000 slots), well above the
 // 20-coin minimum, and relax the crowd bar only when falling behind that pace.
-const PACE_TARGET = 34;
+const PACE_TARGET = 26;
 const PACE_WINDOW_SLOTS = 54_000;
 
-const BUY_SLIPPAGE_BPS = 2000;
+const BUY_SLIPPAGE_BPS = 800;
 const SELL_SLIPPAGE_BPS = 5000; // exits must fill; a rejected stop is worse than slippage
 
 interface Candidate {
@@ -323,7 +324,7 @@ function onBatch(batch: Json): Json[] {
     for (const c of fresh) {
       if (openSlots <= 0 || orders.length >= maxOrdersPerBatch) break;
       const cap = Math.floor((c.realQuote * maxOrderBps) / 10000);
-      const target = relaxed > 0 ? TARGET_COST / 2 : TARGET_COST;
+      const target = TARGET_COST;
       const size = Math.min(cap, target, Math.floor(freeCash / 2));
       if (size < MIN_BUY) continue;
       const id = `o${++orderCounter}`;

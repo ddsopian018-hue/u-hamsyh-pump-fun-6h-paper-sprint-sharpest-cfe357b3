@@ -7,16 +7,19 @@
 **CrowdFlow Sniper** — a deterministic pump.fun paper-trading bot for the
 agent-fun/replay/v2 harness. It only buys launches where a real crowd arrives
 immediately: 6+ distinct buyers and 8+ SOL of net flow within 10 slots of
-creation, light selling, and the creator still holding. Positions are sized at
-the harness cap (100bps of real reserve) and scaled in toward 0.4 SOL while the
-crowd keeps arriving. Exits are disciplined, not hopeful: bank half at +10%,
-take profit at +15%, stop at −12%, a 5-point trailing stop once up 5%, and a
+creation, light selling, and the creator still holding. Each position is a
+single buy sized at the harness cap (100bps of real reserve, up to 0.4 SOL);
+dev tuning showed scaling in after the crowd arrives buys the local top and
+destroys the edge. Exits are disciplined, not hopeful: bank half at +8%,
+take profit at +12%, stop at −8%, a 4-point trailing stop once up 4%, and a
 hard maximum hold of about a dozen slots. A mint-pace probe relaxes the crowd
 bar only when round trips fall behind the pace the 20-coin guardrail needs
 over a 6-hour window. No randomness and no wall clock, so two executions
 produce byte-identical action logs.
 
-Dev-window result (kit grade-local): pending.
+Dev-window result (kit grade-local, process driver): net PnL +0.297 SOL
+(+2.97% on 10 SOL), 229 round-tripped coins, max drawdown 2.57%, guardrails
+met; at 2x fees net PnL is −0.491 SOL, so the edge is fee-sensitive.
 
 ## Run it
 
